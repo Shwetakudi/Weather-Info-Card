@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Info Card</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 50%, #0f172a, #01010f);
+      overflow: hidden;
+      transition: background 1s ease, color 1s ease;
+    }
+
+    /* ✨ Floating Animated Background */
+    .bg-animation {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      top: 0;
+      left: 0;
+    }
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.6;
+      animation: float 10s infinite ease-in-out alternate;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(-60px) rotate(360deg); }
+    }
+
+    .circle:nth-child(1) {
+      width: 250px; height: 250px;
+      background: rgba(0, 255, 255, 0.3);
+      top: 10%; left: 10%;
+      animation-delay: 0s;
+    }
+
+    .circle:nth-child(2) {
+      width: 300px; height: 300px;
+      background: rgba(255, 0, 255, 0.2);
+      bottom: 10%; right: 10%;
+      animation-delay: 2s;
+    }
+
+    .circle:nth-child(3) {
+      width: 150px; height: 150px;
+      background: rgba(255, 255, 0, 0.25);
+      top: 75%; left: 50%;
+      animation-delay: 4s;
+    }
+
+    /* 🌙 Mode Toggle */
+    .mode-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      font-size: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      cursor: pointer;
+      z-index: 2;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-toggle:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* 🌦️ Weather Card */
+    .weather-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      padding: 30px 20px;
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      transition: all 0.5s ease;
+      text-align: center;
+      color: white;
+      animation: cardFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes cardFloat {
+      from { transform: translateY(0) rotateY(0deg); }
+      to { transform: translateY(-8px) rotateY(3deg); }
+    }
+
+    .condition-icon {
+      font-size: 60px;
+      margin-bottom: 15px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .temperature-display {
+      font-size: 64px;
+      font-weight: 300;
+      margin: 10px 0;
+    }
+
+    .temperature-display .value {
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff, #bbb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .temperature-display .unit {
+      font-size: 36px;
+      font-weight: 400;
+    }
+
+    .location {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .condition {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.9;
+      text-transform: capitalize;
+      margin-bottom: 15px;
+    }
+
+    .timestamp {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    .refresh-btn {
+      padding: 10px 24px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px);
+    }
+
+    /* ☀️ Light Mode */
+    body.light {
+      background: radial-gradient(circle at 50% 50%, #e0f7fa, #b2ebf2, #80deea);
+      color: #111;
+    }
+
+    body.light .weather-card {
+      background: rgba(255, 255, 255, 0.4);
+      color: #000;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    body.light .mode-toggle {
+      color: #333;
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    /* 📱 Mobile Responsive Adjustments */
+    @media (max-width: 480px) {
+      .weather-card {
+        max-width: 90%;
+        padding: 25px 18px;
+      }
+
+      .condition-icon { font-size: 52px; }
+      .temperature-display { font-size: 56px; }
+      .temperature-display .unit { font-size: 32px; }
+      .location { font-size: 18px; }
+      .condition { font-size: 14px; }
+      .refresh-btn { padding: 8px 18px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation">
+    <div class="circle"></div>
+    <div class="circle"></div>
+    <div class="circle"></div>
+  </div>
+
+  <div class="mode-toggle" id="modeToggle">🌙</div>
+
+  <div class="weather-card">
+    <div class="condition-icon" id="icon">🌤️</div>
+    <div class="temperature-display">
+      <span class="value">22</span><span class="unit">°C</span>
+    </div>
+    <div class="location">San Francisco, USA</div>
+    <div class="condition">Sunny</div>
+    <div class="timestamp" id="timestamp">Last updated: 2:45 PM</div>
+    <button class="refresh-btn" id="refreshBtn">Refresh</button>
+  </div>
+
+  <script>
+    const weatherData = [
+      // 🌎 International
+      { location: "San Francisco, USA", tempC: 22, condition: "Sunny" },
+      { location: "London, UK", tempC: 15, condition: "Cloudy" },
+
+      // 🇮🇳 India
+      { location: "Mysuru, India", tempC: 26, condition: "Sunny" },
+      { location: "Bengaluru, India", tempC: 24, condition: "Cloudy" },
+      { location: "Mumbai, India", tempC: 31, condition: "Rainy" },
+      { location: "Delhi, India", tempC: 29, condition: "Foggy" },
+      { location: "Chennai, India", tempC: 33, condition: "Windy" },
+      { location: "Hyderabad, India", tempC: 28, condition: "Cloudy" },
+      { location: "Pune, India", tempC: 25, condition: "Sunny" },
+      { location: "Kolkata, India", tempC: 30, condition: "Rainy" },
+      { location: "Jaipur, India", tempC: 35, condition: "Sunny" },
+      { location: "Ahmedabad, India", tempC: 34, condition: "Stormy" }
+    ];
+
+    const themes = {
+      Sunny: { emoji: "🌤️", gradient: "linear-gradient(135deg, #ffda79, #ff8c00)" },
+      Cloudy: { emoji: "☁️", gradient: "linear-gradient(135deg, #a8edea, #bdc3c7)" },
+      Rainy: { emoji: "🌧️", gradient: "linear-gradient(135deg, #667eea, #764ba2)" },
+      Stormy: { emoji: "⛈️", gradient: "linear-gradient(135deg, #2c3e50, #4b6cb7)" },
+      Snowy: { emoji: "❄️", gradient: "linear-gradient(135deg, #e0f7ff, #90caf9)" },
+      Foggy: { emoji: "🌫️", gradient: "linear-gradient(135deg, #95a5a6, #7f8c8d)" },
+      Windy: { emoji: "🌬️", gradient: "linear-gradient(135deg, #00c6ff, #0072ff)" }
+    };
+
+    const weatherCard = document.querySelector(".weather-card");
+    const icon = document.getElementById("icon");
+    const temp = document.querySelector(".temperature-display .value");
+    const locationEl = document.querySelector(".location");
+    const conditionEl = document.querySelector(".condition");
+    const timestamp = document.getElementById("timestamp");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const modeToggle = document.getElementById("modeToggle");
+
+    let index = 0;
+
+    function getFormattedTime() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function updateWeather() {
+      const data = weatherData[index];
+      const theme = themes[data.condition];
+      weatherCard.classList.add("updating");
+
+      setTimeout(() => {
+        icon.textContent = theme.emoji;
+        locationEl.textContent = data.location;
+        conditionEl.textContent = data.condition;
+        timestamp.textContent = "Last updated: " + getFormattedTime();
+        animateTemp(parseInt(temp.textContent), data.tempC);
+        weatherCard.style.background = theme.gradient;
+        weatherCard.classList.remove("updating");
+      }, 200);
+    }
+
+    function animateTemp(start, end) {
+      const duration = 600;
+      const startTime = performance.now();
+
+      function animate(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentValue = Math.round(start + (end - start) * progress);
+        temp.textContent = currentValue;
+        if (progress < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    refreshBtn.addEventListener("click", () => {
+      index = (index + 1) % weatherData.length;
+      updateWeather();
+    });
+
+    // 🌗 Dark/Light Mode Toggle
+    modeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      modeToggle.textContent = document.body.classList.contains("light") ? "🌞" : "🌙";
+    });
+
+    // Initial render
+    updateWeather();
+  </script>
+</body>
+</html>
